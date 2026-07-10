@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Welcome, {{ profile.name }}</h1>
+        <a href="/logout" class="btn btn-outline-danger">Logout</a>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Your Forms</h2>
+        <a href="{{ url_for('new_form') }}" class="btn btn-primary">New Form</a>
+    </div>
+
+    {% if forms %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Link</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in forms %}
+                <tr>
+                    <td>{{ form.title }}</td>
+                    <td>
+                        <a href="https://docs.google.com/forms/d/{{ form.formId }}/viewform" target="_blank">
+                            <i class="bi bi-box-arrow-up-right"></i> Open
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ form.status|lower == 'active' and 'success' or 'secondary' }}">
+                            {{ form.status|default('Draft') }}
+                        </span>
+                    </td>
+                    <td>{{ form.created|default('N/A') }}</td>
+                    <td>
+                        <div class="btn-group me-2">
+                            <a href="https://docs.google.com/forms/" target="_blank" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" disabled
+                                data-bs-toggle="tooltip" data-bs-placement="top"
+                                title="This feature is not currently supported">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        You don't have any forms yet. <a href="{{ url_for('new_form') }}" class="alert-link">Create your first form</a>.
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Initialize Bootstrap tooltips
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+{% endblock %}

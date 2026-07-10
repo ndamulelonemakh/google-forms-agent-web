@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if message %}
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Generated Forms</h2>
+        <a href="{{ url_for('new_form') }}" class="btn btn-primary">New Form</a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <input type="search" class="form-control" id="searchInput" placeholder="Search forms...">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="draft">Draft</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th class="sortable" data-sort="title">Title <i class="bi bi-arrow-down-up"></i></th>
+                    <th>Link</th>
+                    <th class="sortable" data-sort="status">Status <i class="bi bi-arrow-down-up"></i></th>
+                    <th class="sortable" data-sort="created">Created <i class="bi bi-arrow-down-up"></i></th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in forms %}
+                <tr>
+                    <td>{{ form.title }}</td>
+                    <td>
+                        <a href="https://docs.google.com/forms/d/{{ form.formId }}/viewform" target="_blank">
+                            <i class="bi bi-box-arrow-up-right"></i> Open
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ form.status|lower == 'active' and 'success' or 'secondary' }}">
+                            {{ form.status|default('Draft') }}
+                        </span>
+                    </td>
+                    <td>{{ form.created|default('N/A') }}</td>
+                    <td>
+                        <div class="btn-group me-2">
+                            <a href="https://docs.google.com/forms/" target="_blank" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" disabled>Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const tbody = document.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusTerm = statusFilter.value.toLowerCase();
+
+            rows.forEach(row => {
+                const title = row.cells[0].textContent.toLowerCase();
+                const status = row.cells[2].textContent.toLowerCase();
+                const matchesSearch = title.includes(searchTerm);
+                const matchesStatus = !statusTerm || status.includes(statusTerm);
+                row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+
+        // Sorting functionality
+        document.querySelectorAll('.sortable').forEach(th => {
+            th.addEventListener('click', () => {
+                const column = th.dataset.sort;
+                const isAsc = th.classList.contains('asc');
+
+                rows.sort((a, b) => {
+                    const aVal = a.querySelector(`td:nth-child(${Array.from(th.parentNode.children).indexOf(th) + 1})`).textContent;
+                    const bVal = b.querySelector(`td:nth-child(${Array.from(th.parentNode.children).indexOf(th) + 1})`).textContent;
+                    return isAsc ? bVal.localeCompare(aVal) : aVal.localeCompare(bVal);
+                });
+
+                document.querySelectorAll('.sortable').forEach(el => el.classList.remove('asc', 'desc'));
+                th.classList.add(isAsc ? 'desc' : 'asc');
+
+                tbody.append(...rows);
+            });
+        });
+    });
+</script>
+
+<style>
+    .sortable {
+        cursor: pointer;
+    }
+
+    .sortable:hover {
+        background-color: rgba(0, 0, 0, .05);
+    }
+
+    .sortable.asc i::before {
+        content: "\F12B";
+    }
+
+    .sortable.desc i::before {
+        content: "\F12C";
+    }
+</style>
+{% endblock %}

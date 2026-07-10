@@ -1,0 +1,41 @@
+{
+  "title": "Test Form",
+  "fields": [
+    {
+      "title": "What is your name?",
+      "type": "TEXT_QUESTION",
+      "required": true,
+      "long_answer": false
+    },
+    {
+      "title": "Choose your favorite color",
+      "type": "CHOICE_QUESTION",
+      "required": true,
+      "choices": [
+        "Red",
+        "Green",
+        "Blue",
+        "Yellow"
+      ],
+      "multiple_choice": false
+    },
+    {
+      "title": "Please rate this service",
+      "type": "SCALE_QUESTION",
+      "required": true
+    },
+    {
+      "title": "When did you visit?",
+      "type": "DATE_QUESTION",
+      "required": false
+    },
+    {
+      "title": "Why are you the best candidate?",
+      "type": "TEXT_QUESTION",
+      "long_answer": true,
+      "required": true
+    }
+  ],
+  "description": "This is a test form.",
+  "is_quiz": false
+}

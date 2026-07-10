@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Create New Form</h2>
+
+    <form action="/create_form" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <!-- Main Form Description -->
+        <div class="form-group mb-4">
+            <label for="formDescription">Form Description</label>
+            <textarea class="form-control mt-2" id="formDescription" name="formDescription" rows="6"
+                placeholder="Describe your form structure and content..."></textarea>
+        </div>
+
+        <!-- Advanced Options Accordion -->
+        <div class="accordion mb-4" id="createOptions">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                        Advanced Options
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne">
+                    <div class="accordion-body">
+                        <!-- Language Selection -->
+                        <div class="mb-3">
+                            <label for="language" class="form-label">Form Language</label>
+                            <select class="form-select" id="language" name="language">
+                                <option value="english">English</option>
+                                <option value="spanish">Spanish</option>
+                                <option value="french">French</option>
+                                <option value="german">German</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Custom Language Input (shown when Other is selected) -->
+                        <div class="mb-3" id="customLanguageDiv" style="display: none;">
+                            <label for="customLanguage" class="form-label">Specify Language</label>
+                            <input type="text" class="form-control" id="customLanguage" name="customLanguage"
+                                placeholder="Enter the language (e.g., Tshivenda, Zulu, etc.)">
+                        </div>
+
+                        <!-- File Drop Zone -->
+                        <div class="mb-3">
+                            <label class="form-label">Upload Template (Optional)</label>
+                            <div class="drop-zone border rounded p-4 text-center" id="dropZone">
+                                <p>Drag and drop files here or</p>
+                                <input type="file" class="form-control" id="fileInput" name="template">
+                            </div>
+                        </div>
+
+                        <!-- Form generation powered by MCP server -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary">Create Form</button>
+    </form>
+</div>
+
+<style>
+    .drop-zone {
+        min-height: 150px;
+        border: 2px dashed #ccc !important;
+        background-color: #f8f9fa;
+        cursor: pointer;
+    }
+
+    .drop-zone.dragover {
+        background-color: #e9ecef;
+        border-color: #6c757d !important;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const languageSelect = document.getElementById('language');
+        const customLanguageDiv = document.getElementById('customLanguageDiv');
+        const customLanguageInput = document.getElementById('customLanguage');
+
+        // Handle language selection change
+        languageSelect.addEventListener('change', function () {
+            if (this.value === 'other') {
+                customLanguageDiv.style.display = 'block';
+                customLanguageInput.required = true;
+            } else {
+                customLanguageDiv.style.display = 'none';
+                customLanguageInput.required = false;
+                customLanguageInput.value = '';
+            }
+        });
+
+        // Handle drag and drop events
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            fileInput.files = e.dataTransfer.files;
+        });
+
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+    });
+</script>
+{% endblock %}
